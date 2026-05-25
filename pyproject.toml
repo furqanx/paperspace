@@ -1,0 +1,78 @@
+[project]
+name = "paperspace"
+version = "0.1.0"
+description = "Personal paper intelligence system — daily ingestion, latent space visualization, graph exploration, semantic search. Fully local."
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = [
+    # --- Ingestion ---
+    "feedparser>=6.0",              # arXiv RSS parsing
+    "httpx>=0.27",                  # async HTTP client (Semantic Scholar API)
+
+    # --- Embedding ---
+    "sentence-transformers>=3.0",   # allenai-specter2, nomic-embed-text, dll.
+    "torch>=2.2",                   # backend sentence-transformers
+
+    # --- Vector Storage ---
+    "chromadb>=0.5",                # local vector DB, persist ke disk
+
+    # --- Dimensionality Reduction ---
+    "umap-learn>=0.5",              # UMAP — terbaik untuk latent space viz
+    "scikit-learn>=1.4",            # PCA, cosine similarity, preprocessing
+
+    # --- Graph ---
+    "networkx>=3.3",                # citation graph + similarity graph
+    "pyvis>=0.3",                   # NetworkX → interactive HTML graph
+
+    # --- Data & Storage ---
+    "pandas>=2.2",                  # dataframe manipulation
+    "pyyaml>=6.0",                  # config.yaml parsing
+
+    # --- Visualization ---
+    "plotly>=5.22",                 # interactive 2D/3D latent space scatter
+
+    # --- UI ---
+    "streamlit>=1.35",              # dashboard utama
+
+    # --- Scheduling ---
+    "apscheduler>=3.10",            # daily update scheduler (tanpa cron)
+
+    # --- CLI & Logging ---
+    "rich>=13.0",                   # pretty terminal output
+    "loguru>=0.7",                  # structured logging
+]
+
+[project.optional-dependencies]
+# uv sync --extra pdf
+pdf = [
+    "pymupdf>=1.24",                # PyMuPDF (fitz) — ekstrak teks dari PDF
+]
+# uv sync --extra llm
+llm = [
+    "ollama>=0.2",                  # Python client untuk Ollama (local LLM)
+    "langchain-community>=0.2",     # RAG pipeline sederhana
+]
+# uv sync --extra topics
+topics = [
+    "bertopic>=0.16",               # auto-clustering paper ke topik
+    "hdbscan>=0.8",                 # clustering backend BERTopic
+]
+
+[project.scripts]
+paperspace = "paperspace.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paperspace"]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.0",
+    "ipykernel>=6.0",
+    "pytest>=8.0",
+    "ruff>=0.4",
+]

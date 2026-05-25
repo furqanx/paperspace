@@ -1,0 +1,30 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# paperspace data — jangan di-commit (bisa sangat besar)
+data/papers.db
+data/chroma/
+data/pdfs/
+# tapi tetap track folder kosongnya
+!data/.gitkeep
+!data/pdfs/.gitkeep
+
+# Model cache dari sentence-transformers / HuggingFace
+.cache/
+*.bin
+*.safetensors
+
+# Streamlit
+.streamlit/
+
+# Logs
+*.log
+logs/

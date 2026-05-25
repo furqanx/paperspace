@@ -1,0 +1,91 @@
+# paperspace — konfigurasi utama
+# Edit file ini untuk menyesuaikan sumber data, model, dan preferensi tampilan.
+
+# ─────────────────────────────────────────────
+# SUMBER PAPER
+# ─────────────────────────────────────────────
+sources:
+  arxiv:
+    enabled: true
+    # Kategori arXiv yang ingin diikuti
+    # Referensi lengkap: https://arxiv.org/category_taxonomy
+    categories:
+      - cs.AI       # Artificial Intelligence
+      - cs.LG       # Machine Learning
+      - cs.CV       # Computer Vision
+      - cs.CL       # Computation and Language (NLP)
+      - stat.ML     # Statistics - Machine Learning
+      # - cs.DC     # Distributed Computing
+      # - cs.DB     # Databases
+      # - eess.SP   # Signal Processing
+    max_results_per_category: 50   # maksimal paper per kategori per hari
+
+  semantic_scholar:
+    enabled: true
+    api_key: ""       # opsional — kosongkan untuk rate-limited free tier
+    enrich_citations: true   # ambil citation count dan reference list
+
+  papers_with_code:
+    enabled: false    # aktifkan kalau ingin tau paper mana yang ada repo-nya
+
+# ─────────────────────────────────────────────
+# EMBEDDING
+# ─────────────────────────────────────────────
+embedding:
+  # Model pilihan (uncomment yang ingin dipakai):
+  # "allenai-specter2"   → terbaik untuk scientific paper (rekomendasi)
+  # "nomic-ai/nomic-embed-text-v1"  → general purpose, cepat
+  # "BAAI/bge-m3"        → multilingual, akurat
+  # "all-MiniLM-L6-v2"   → paling ringan, untuk laptop lama
+  model: "allenai-specter2"
+  batch_size: 32          # sesuaikan dengan RAM/VRAM laptop
+  device: "cpu"           # "cpu" atau "cuda" atau "mps" (Apple Silicon)
+  field: "abstract"       # field yang di-embed: "abstract" atau "title+abstract"
+
+# ─────────────────────────────────────────────
+# STORAGE
+# ─────────────────────────────────────────────
+storage:
+  data_dir: "./data"
+  sqlite_file: "./data/papers.db"
+  chroma_dir: "./data/chroma"
+  pdf_dir: "./data/pdfs"
+  download_pdfs: false    # true = download PDF otomatis (hati-hati disk space)
+
+# ─────────────────────────────────────────────
+# VISUALISASI LATENT SPACE
+# ─────────────────────────────────────────────
+visualization:
+  umap:
+    n_components: 2         # 2 untuk 2D, 3 untuk 3D
+    n_neighbors: 15         # lebih besar = struktur global lebih kelihatan
+    min_dist: 0.1
+    metric: "cosine"
+  color_by: "category"      # "category" | "year" | "cluster" | "venue"
+  max_points: 5000          # batasi titik yang dirender untuk performa
+
+# ─────────────────────────────────────────────
+# GRAPH
+# ─────────────────────────────────────────────
+graph:
+  similarity_threshold: 0.82    # edge dibuat kalau cosine similarity > nilai ini
+  max_edges_per_node: 10        # batasi degree agar graph tidak terlalu dense
+  citation_graph: true          # buat citation graph dari Semantic Scholar
+  similarity_graph: true        # buat similarity graph dari embeddings
+
+# ─────────────────────────────────────────────
+# SCHEDULER (daily update)
+# ─────────────────────────────────────────────
+scheduler:
+  enabled: true
+  run_at: "07:00"     # waktu update harian (format HH:MM, local time)
+  timezone: "Asia/Jakarta"
+
+# ─────────────────────────────────────────────
+# UI (Streamlit)
+# ─────────────────────────────────────────────
+ui:
+  port: 8501
+  title: "Paperspace"
+  items_per_page: 20
+  default_view: "latent_space"   # "latent_space" | "graph" | "list"
